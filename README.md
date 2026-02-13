@@ -73,12 +73,16 @@ Asking an agent a question using ask will not create a new memory unless called 
 
 ## Running the server
 Running the Server
-The Smallville World Simulator comes with a Java 17 server that you can use to store the simulation data. 
+The Smallville World Simulator comes with a Java 17 server that you can use to store the simulation data.
 
 Run the following command in the same directory as your jar file downloaded from releases
 ```
 java -jar smallville-server.jar --api-key <OPEN_AI_KEY> --port 8080
 ```
+
+Default model settings in `config.yaml` are updated for 2026-era OpenAI endpoints:
+- chat model: `gpt-4o-mini`
+- embedding model: `text-embedding-3-small`
 The server will start on the default port 8080 unless specified otherwise. The dashboard which shows the memory stream, current activities, locations, and emojis of all available agents is found at http://localhost:8080/dashboard
 
 ## Dashboard
@@ -99,3 +103,15 @@ Tileset made by LimeZu
 
 ## Getting Help
 If you need help getting started with smallville or view project updates you can join our community discord https://discord.gg/APVSw2DrCX 
+
+## Production notes (finance / MTS simulation)
+Smallville is a **research-style simulation toolkit**, not a certified financial system.
+
+For securities MTS simulation usage, we recommend:
+1. Run this in a sandbox environment first (paper trading or replay).
+2. Add strict risk controls outside the LLM loop (position limits, order throttles, kill-switch).
+3. Keep a full audit trail of prompts, outputs, and actions.
+4. Validate behavior with scenario tests before any live connectivity.
+
+## Paper alignment
+This project is inspired by the Generative Agents paper, but it is **not an exact reference implementation**. Prompt design, memory scoring, and world update orchestration are adapted for practical game-style APIs.

@@ -74,10 +74,10 @@ public class ChatGPT implements LLM {
 
 	try {
 	    // Create the request body
-	    JsonNode requestBody = mapper.createObjectNode().put("model", "text-embedding-ada-002").put("input", text);
+	    JsonNode requestBody = mapper.createObjectNode().put("model", getEmbeddingModel()).put("input", text);
 
 	    Request request = new Request.Builder()
-		.url("https://api.openai.com/v1/embeddings")
+		.url(getEmbeddingApiPath())
 		.post(RequestBody
 		    .create(mapper.writeValueAsString(requestBody), okhttp3.MediaType.parse("application/json")))
 		.addHeader("Authorization", "Bearer " + Settings.getApiKey())
@@ -93,6 +93,24 @@ public class ChatGPT implements LLM {
 	}
 
 	return result;
+    }
+
+    private String getEmbeddingApiPath() {
+	String path = SmallvilleConfig.getConfig().getEmbeddingApiPath();
+	if (path == null || path.isBlank()) {
+	    return "https://api.openai.com/v1/embeddings";
+	}
+
+	return path;
+    }
+
+    private String getEmbeddingModel() {
+	String model = SmallvilleConfig.getConfig().getEmbeddingModel();
+	if (model == null || model.isBlank()) {
+	    return "text-embedding-3-small";
+	}
+
+	return model;
     }
 
     private String attemptRequest(PromptRequest prompt, double temperature) throws IOException, SmallvilleException {
@@ -113,22 +131,12 @@ public class ChatGPT implements LLM {
 		""";
 
 	if (prompt.isFunctional()) {
-	    json += """
-	    	,
-	    	"functions": %functions,
-	    	"function_call": {"name": "%function_name"}
-	    	""";
+	    LOG.warn("Function-calling request was provided, but function schema is not configured. Sending as plain chat prompt.");
 	}
 
 	json += "}";
 	json = json.replaceAll("\t", "");
 	json = json.strip();
-	if (prompt.isFunctional()) {
-//	    json = json
-//		.replace("%functions", MAPPER.writeValueAsString(SmallvilleConfig.getFunctions().get("functions")));
-
-	    json = json.replace("%function_name", prompt.getFunction());
-	}
 
 	json = json.replace("%messages", MAPPER.writeValueAsString(prompt.build()));
 	json = json.replace("%temperature", String.valueOf(temperature));
@@ -172,10 +180,10 @@ public class ChatGPT implements LLM {
 	LOG.debug("[Chat Response]" + node.get("choices").toPrettyString());
 
 	long end = System.currentTimeMillis();
-	LOG.debug("[Chat] Response took " + String.valueOf(start - end) + "ms");
+	LOG.debug("[Chat] Response took " + String.valueOf(end - start) + "ms");
 //	Analytics.addPrompt(prompt.getContent());
 //	Analytics.addPrompt(result);
-	PromptReceievedEvent promptReceievedEvent = new PromptReceievedEvent(prompt.getContent(), result, start-end);
+	PromptReceievedEvent promptReceievedEvent = new PromptReceievedEvent(prompt.getContent(), result, end - start);
 	events.postEvent(promptReceievedEvent);
 	
 	return promptReceievedEvent.getResult();

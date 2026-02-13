@@ -7,6 +7,8 @@ public class GeneralConfig {
     private String fullTimeFormat;
     private String yesterdayFormat;
     private String model;
+    private String embeddingApiPath;
+    private String embeddingModel;
     private int reflectionCutoff;
     private boolean simulationFile;
     private int maxRetries;
@@ -33,6 +35,22 @@ public class GeneralConfig {
 
     public void setModel(String model) {
 	this.model = model;
+    }
+
+    public String getEmbeddingApiPath() {
+        return embeddingApiPath;
+    }
+
+    public void setEmbeddingApiPath(String embeddingApiPath) {
+        this.embeddingApiPath = embeddingApiPath;
+    }
+
+    public String getEmbeddingModel() {
+        return embeddingModel;
+    }
+
+    public void setEmbeddingModel(String embeddingModel) {
+        this.embeddingModel = embeddingModel;
     }
 
     public String getYesterdayFormat() {
